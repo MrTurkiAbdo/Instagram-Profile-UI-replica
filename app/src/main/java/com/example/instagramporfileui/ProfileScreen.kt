@@ -2,6 +2,7 @@ package com.example.instagramporfileui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import  androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.Column
@@ -24,20 +25,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun ProfileScreen() {
+fun ProfileScreen(
+    modifier: Modifier = Modifier
+) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
     ){
-        TopBar("turki.goodman")
-        Spacer(Modifier.height(4.dp))
+        TopBar("turki.goodman", modifier.padding(vertical =  8.dp))
         ProfileSection()
     }
 }
@@ -97,8 +102,14 @@ fun ProfileSection(
             .size(100.dp)
             .weight(3f))
             Spacer(modifier = Modifier.width(16.dp))
-            ProfileSection(modifier = Modifier.weight(7f))
+            StatSection(modifier = Modifier.weight(7f))
+
         }
+        ProfileDescription("Turki Abdo",
+        "Rising Android Programmer!",
+        "https://github.com/MrTurkiAbdo/Instagram-Profile-UI-replica",
+        listOf("khalid.malik", "yozzzzee"),
+        23)
     }
 }
 
@@ -106,10 +117,11 @@ fun ProfileSection(
 fun RoundImage(
     image: Painter,
     modifier: Modifier = Modifier
-    ) {
+) {
     Image(
         painter = image,
         contentDescription = null,
+        contentScale = ContentScale.Crop,
         modifier = modifier
             .aspectRatio(1f, matchHeightConstraintsFirst = true)
             .border(
@@ -153,9 +165,74 @@ fun ProfileStat(
             fontWeight = FontWeight.Bold,
             fontSize = 20.sp
         )
-        Spacer(modifier = Modifier.height(40.dp))
+        Spacer(modifier = Modifier.height(5.dp))
         Text(
             text = text,
         )
+    }
+}
+
+@Composable
+fun ProfileDescription (
+    displayName: String,
+    description: String,
+    urls: String,
+    followedBy: List<String>,
+    otherCount: Int
+) {
+    val letterSpacing = 0.5.sp
+    val lineHeight = 20.sp
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp)
+    ){
+        Text(
+            text = displayName,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = letterSpacing,
+            lineHeight = lineHeight
+        )
+
+        Text(
+            text = description,
+            letterSpacing = letterSpacing,
+            lineHeight = lineHeight
+        )
+
+        Text(
+            text = urls,
+            color = Color(0xff3d3d91),
+            letterSpacing = letterSpacing,
+            lineHeight = lineHeight,
+        )
+        if(followedBy.isNotEmpty()) {
+            Text(
+                text = buildAnnotatedString {
+                    val boldStyle = SpanStyle(
+                        color = Color.Black,
+                        fontWeight = FontWeight.Bold
+                    )
+                    append("Followed by ")
+
+                    followedBy.forEachIndexed { index, name ->
+                        pushStyle(boldStyle)
+                        append(name)
+                        pop()
+                        if(index < followedBy.size - 1){
+                            append(", ")
+                        }
+                    }
+
+                    if (otherCount > 2){
+                    append(" and ")
+                    pushStyle(boldStyle)
+                    append("$otherCount others")
+                    }
+                },
+                letterSpacing = letterSpacing,
+                lineHeight = lineHeight
+            )
+        }
     }
 }
